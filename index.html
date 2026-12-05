@@ -1,0 +1,341 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ShakeDream</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: tudo gira em torno da logomarca. Topo com o fundo exato da logo, degradê suave do chocolate para o creme, cartões chocolate onde as fotos se fundem ao fundo, degradê de volta para o chocolate no rodapé. Mobile primeiro. */
+  :root {
+    --night: #250b02;      /* mesmo fundo da logomarca */
+    --choc: #4b2514;
+    --cream: #fbefdd;
+    --cream-deep: #f1dcbc;
+    --red: #b81d1d;
+    --red-bright: #ff5a4a; /* vermelho legível sobre o chocolate escuro */
+    --ink: #3a1d10;
+    --ink-soft: #7a5a47;
+    --on-night: #f6e6cf;
+    --on-night-soft: #d9bfa3;
+    --font-script: "Pacifico", "Brush Script MT", "Segoe Script", cursive;
+    --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 62rem;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1, h2, h3, p { margin: 0; }
+  h2, h3 { text-wrap: balance; font-weight: 400; }
+
+  /* ---------- Topo com a logomarca ---------- */
+  .hero { background: var(--night); color: var(--cream); }
+  .hero .wrap {
+    padding-block: 1.5rem 0.5rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .logo {
+    display: block;
+    width: min(100%, 27rem);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+  }
+  .lead {
+    max-width: 24rem;
+    font-size: 1.1rem;
+    color: #efd9bd;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Degradê suave do chocolate para o creme, com o risco vermelho da logo */
+  .fade {
+    position: relative;
+    height: 110px;
+    background: linear-gradient(to bottom, var(--night) 0%, #3b1a0c 28%, #8a6249 58%, #d9bd98 82%, var(--cream) 100%);
+  }
+  .fade svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- Cardápio ---------- */
+  main { padding-block: 0.25rem 2.5rem; }
+  .menu-title { display: grid; justify-items: center; gap: 0.35rem; text-align: center; }
+  .menu-title h2 {
+    font-family: var(--font-script);
+    font-size: 2.6rem;
+    line-height: 1.2;
+    color: var(--red);
+  }
+  .menu-title p {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .group { padding-top: 2.5rem; }
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.1rem;
+  }
+  .group-head h2 {
+    font-family: var(--font-script);
+    font-size: 1.9rem;
+    line-height: 1.2;
+    color: var(--choc);
+  }
+  .group-head .rule {
+    flex: 1;
+    min-width: 1rem;
+    height: 6px;
+    border-radius: 99px;
+    background: repeating-linear-gradient(135deg, var(--red) 0 6px, var(--cream) 6px 12px);
+  }
+
+  .drinks { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  .drink {
+    min-width: 0;
+    background: var(--night);
+    color: var(--on-night);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 14px 30px -16px rgba(37, 11, 2, 0.7);
+  }
+  /* A foto tem fundo preto: o modo "lighten" troca o preto pelo chocolate do cartão
+     e os degradês dissolvem as bordas, então não aparece corte nenhum. */
+  .photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-width: 100%;
+    background: var(--night);
+    overflow: hidden;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 50% 30%;
+    mix-blend-mode: lighten;
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, var(--night) 0%, rgba(37, 11, 2, 0) 12%, rgba(37, 11, 2, 0) 62%, var(--night) 100%),
+      linear-gradient(to right, var(--night) 0%, rgba(37, 11, 2, 0) 14%, rgba(37, 11, 2, 0) 86%, var(--night) 100%);
+  }
+  .info { padding: 0 1.2rem 1.3rem; display: grid; gap: 0.9rem; margin-top: -2.2rem; position: relative; z-index: 1; }
+  .info h3 {
+    font-family: var(--font-script);
+    font-size: 1.65rem;
+    line-height: 1.25;
+    color: var(--on-night);
+  }
+  .sizes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .size {
+    min-width: 0;
+    border: 1.5px solid rgba(246, 230, 207, 0.2);
+    border-radius: 1rem;
+    padding: 0.65rem 0.8rem 0.75rem;
+    background: rgba(246, 230, 207, 0.07);
+    display: grid;
+    gap: 0.1rem;
+  }
+  .size .ml {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--on-night-soft);
+  }
+  .size .ml svg { fill: var(--red-bright); height: auto; flex: none; }
+  .size .ml .s { width: 13px; }
+  .size .ml .l { width: 18px; }
+  .size .price {
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--red-bright);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .size .price small {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-right: 0.2rem;
+    letter-spacing: 0;
+  }
+
+  .note {
+    margin-top: 2.5rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    background: var(--cream-deep);
+    font-size: 0.98rem;
+    text-align: center;
+  }
+
+  /* ---------- Rodapé: degradê do creme de volta ao chocolate ---------- */
+  footer {
+    background: linear-gradient(to bottom, var(--cream) 0, #c9a583 34px, var(--night) 96px);
+    color: #efd9bd;
+  }
+  footer .wrap {
+    padding-block: 4.5rem 2.25rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+  footer .mark { font-family: var(--font-script); font-size: 1.9rem; color: var(--cream); line-height: 1.3; }
+  footer .mark b { font-weight: 400; color: #ff6b5b; }
+  footer .small { font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  @media (min-width: 40rem) {
+    body { font-size: 18px; }
+    .drinks { grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+    .hero .wrap { padding-block: 2.5rem 0.75rem; }
+    .menu-title h2 { font-size: 3.2rem; }
+    .group-head h2 { font-size: 2.3rem; }
+  }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 24 32">
+    <path d="M6 9a6 6 0 0 1 12 0z"/>
+    <rect x="3" y="9.5" width="18" height="3" rx="1.5"/>
+    <path d="M5 13.5h14l-2 17.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/>
+  </symbol>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="logo.png" width="900" height="900" alt="ShakeDream, milkshakes e cafés">
+    <p class="lead">Bebidas geladas e quentinhas para adoçar o seu dia.</p>
+  </div>
+</header>
+<div class="fade" aria-hidden="true">
+  <svg viewBox="0 0 400 110" preserveAspectRatio="none">
+    <path d="M-10 52C60 78 130 30 200 48S330 80 410 44" fill="none" stroke="#b81d1d" stroke-width="7" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<main>
+  <div class="wrap">
+
+    <div class="menu-title">
+      <h2>Cardápio</h2>
+      <p>Milkshakes • Cafés</p>
+    </div>
+
+    <section class="group" aria-labelledby="t-milkshakes">
+      <div class="group-head">
+        <h2 id="t-milkshakes">Milkshakes</h2>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <div class="drinks">
+
+        <article class="drink">
+          <div class="photo"><img src="foto-morango.jpg" width="800" height="1067" alt="Milkshake de Morango com chantilly e calda de chocolate" loading="lazy"></div>
+          <div class="info">
+            <h3>Milkshake de Morango</h3>
+            <ul class="sizes">
+              <li class="size"><span class="ml"><svg class="s" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>300 ml</span><span class="price"><small>R$</small>9,99</span></li>
+              <li class="size"><span class="ml"><svg class="l" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>500 ml</span><span class="price"><small>R$</small>13,99</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="drink">
+          <div class="photo"><img src="foto-oreo.jpg" width="800" height="1067" alt="Milkshake de Oreo com chantilly, calda de chocolate e farelo de biscoito" loading="lazy"></div>
+          <div class="info">
+            <h3>Milkshake de Oreo</h3>
+            <ul class="sizes">
+              <li class="size"><span class="ml"><svg class="s" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>300 ml</span><span class="price"><small>R$</small>9,99</span></li>
+              <li class="size"><span class="ml"><svg class="l" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>500 ml</span><span class="price"><small>R$</small>13,99</span></li>
+            </ul>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="t-cafes">
+      <div class="group-head">
+        <h2 id="t-cafes">Cafés</h2>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <div class="drinks">
+
+        <article class="drink">
+          <div class="photo"><img src="foto-cremoso.jpg" width="800" height="1067" alt="Café Cremoso com chantilly e chocolate em pó" loading="lazy"></div>
+          <div class="info">
+            <h3>Café Cremoso</h3>
+            <ul class="sizes">
+              <li class="size"><span class="ml"><svg class="s" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>300 ml</span><span class="price"><small>R$</small>6,99</span></li>
+              <li class="size"><span class="ml"><svg class="l" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>500 ml</span><span class="price"><small>R$</small>9,99</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="drink">
+          <div class="photo"><img src="foto-cappuccino.jpg" width="800" height="1067" alt="Cappuccino com chantilly e chocolate em pó" loading="lazy"></div>
+          <div class="info">
+            <h3>Cappuccino</h3>
+            <ul class="sizes">
+              <li class="size"><span class="ml"><svg class="s" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>300 ml</span><span class="price"><small>R$</small>6,99</span></li>
+              <li class="size"><span class="ml"><svg class="l" viewBox="0 0 24 32" aria-hidden="true"><use href="#cup"/></svg>500 ml</span><span class="price"><small>R$</small>9,99</span></li>
+            </ul>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <p class="note">Todas as bebidas são servidas em dois tamanhos: 300 ml e 500 ml.</p>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mark">Shake<b>dream</b></span>
+    <span class="small">Milkshakes • Cafés</span>
+  </div>
+</footer>
+
+</body></html>
